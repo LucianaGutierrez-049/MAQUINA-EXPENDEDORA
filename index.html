@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máquina Expendedora - Tabla y Diagrama de Estados</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.35), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.22), transparent 30%),
+        linear-gradient(135deg, #020617, #0f172a, #111827);
+      color: #f8fafc;
+      padding: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 36px;
+      color: #e0f2fe;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 16px;
+    }
+
+    .contenedor-principal {
+      max-width: 1280px;
+      margin: auto;
+    }
+
+    .maquina-expendedora {
+      background: linear-gradient(160deg, #0f172a, #020617);
+      border: 6px solid #38bdf8;
+      border-radius: 34px;
+      padding: 24px;
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.35);
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .maquina-expendedora::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.18);
+      pointer-events: none;
+    }
+
+    .maquina-titulo {
+      background: #020617;
+      border: 2px solid #67e8f9;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 22px;
+      box-shadow: inset 0 0 18px rgba(103, 232, 249, 0.22);
+    }
+
+    .maquina-titulo h2 {
+      color: #67e8f9;
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .maquina-titulo span {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .cuerpo-maquina {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .vitrina {
+      background: linear-gradient(145deg, #dbeafe, #f8fafc);
+      border-radius: 24px;
+      border: 5px solid #94a3b8;
+      padding: 20px;
+      color: #0f172a;
+      box-shadow: inset 0 0 25px rgba(15, 23, 42, 0.18);
+    }
+
+    .vitrina h3 {
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 16px;
+      font-size: 22px;
+    }
+
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .producto {
+      background: linear-gradient(145deg, #ffffff, #e0f2fe);
+      border: 3px solid transparent;
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 198px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.25s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .producto::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      height: 42%;
+      background: rgba(255,255,255,0.35);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .producto:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      box-shadow: 0 10px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .producto.activo {
+      border-color: #22c55e;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.75);
+    }
+
+    .producto.bloqueado {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .codigo-producto {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      margin: 0 auto 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #020617;
+      color: #facc15;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 13px;
+    }
+
+    .img-producto {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .producto h4 {
+      font-size: 14px;
+      color: #0f172a;
+      margin-bottom: 6px;
+      min-height: 34px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .producto strong {
+      color: #0369a1;
+      font-size: 19px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .producto small {
+      color: #475569;
+      font-weight: bold;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-control {
+      background: #111827;
+      border-radius: 24px;
+      border: 4px solid #475569;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .pantalla {
+      background: #020617;
+      border: 4px solid #22c55e;
+      border-radius: 22px;
+      padding: 20px;
+      min-height: 395px;
+      box-shadow:
+        inset 0 0 25px rgba(34, 197, 94, 0.25),
+        0 0 18px rgba(34, 197, 94, 0.25);
+    }
+
+    .pantalla h3 {
+      color: #86efac;
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    .linea-pantalla {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+      padding: 8px 0;
+      font-size: 15px;
+    }
+
+    .linea-pantalla span {
+      color: #cbd5e1;
+    }
+
+    .linea-pantalla strong {
+      color: #facc15;
+      text-align: right;
+    }
+
+    .codigo-box {
+      background: #020617;
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .codigo-box h3 {
+      color: #bae6fd;
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 17px;
+    }
+
+    .codigo-input {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .codigo-input input {
+      border: 1px solid #67e8f9;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .codigo-input button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      background: linear-gradient(145deg, #0284c7, #075985);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .mensaje {
+      margin-top: 16px;
+      padding: 14px;
+      min-height: 82px;
+      background: #0f172a;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 14px;
+      color: #e0f2fe;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .bandeja {
+      margin-top: 14px;
+      background: #030712;
+      border: 2px solid #64748b;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      color: #bae6fd;
+      font-weight: bold;
+      min-height: 95px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-direction: column;
+    }
+
+    .producto-bandeja {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #dcfce7;
+    }
+
+    .producto-bandeja img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+    }
+
+    .btn-recoger {
+      display: none;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(145deg, #22c55e, #15803d);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-recoger.visible {
+      display: inline-block;
+    }
+
+    .ranura {
+      background: #020617;
+      border: 2px solid #facc15;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .ranura h3 {
+      color: #fde68a;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .monedas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .moneda {
+      border: none;
+      border-radius: 50px;
+      padding: 14px 8px;
+      background: linear-gradient(145deg, #facc15, #f59e0b);
+      color: #1e293b;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 5px 0 #92400e;
+      transition: 0.2s;
+    }
+
+    .moneda:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .moneda:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #92400e;
+    }
+
+    .moneda:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      filter: grayscale(0.5);
+      box-shadow: none;
+    }
+
+    .acciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      font-size: 15px;
+      transition: 0.25s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      filter: grayscale(0.4);
+    }
+
+    .btn-cancelar {
+      background: linear-gradient(145deg, #ef4444, #991b1b);
+    }
+
+    .btn-reiniciar {
+      background: linear-gradient(145deg, #64748b, #334155);
+    }
+
+    .base-maquina {
+      margin-top: 20px;
+      background: #020617;
+      border-radius: 18px;
+      border: 3px solid #334155;
+      padding: 14px;
+      text-align: center;
+      color: #94a3b8;
+      font-weight: bold;
+    }
+
+    .seccion {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 26px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    }
+
+    .seccion h2 {
+      color: #7dd3fc;
+      font-size: 25px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.25);
+      padding-bottom: 10px;
+    }
+
+    .seccion p {
+      color: #dbeafe;
+      line-height: 1.7;
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+
+    .resaltado {
+      background: rgba(2, 6, 23, 0.75);
+      border-left: 5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 15px;
+      color: #e0f2fe;
+      line-height: 1.7;
+      margin-top: 12px;
+    }
+
+    .tabla-scroll {
+      max-height: 600px;
+      overflow: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1120px;
+      font-size: 13px;
+    }
+
+    th {
+      background: #0369a1;
+      color: white;
+      padding: 11px;
+      border: 1px solid rgba(255,255,255,0.18);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    td {
+      padding: 10px;
+      text-align: center;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      vertical-align: middle;
+    }
+
+    .selector-productos {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
+    .selector-productos button {
+      background: #020617;
+      color: #e0f2fe;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .selector-productos button.activo {
+      background: #0284c7;
+      color: white;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .descripcion-diagrama {
+      background: rgba(2, 6, 23, 0.75);
+      border-radius: 18px;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .descripcion-diagrama h3 {
+      color: #facc15;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .descripcion-diagrama ul {
+      padding-left: 22px;
+      color: #dbeafe;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .descripcion-diagrama p {
+      margin-bottom: 10px;
+    }
+
+    .diagrama-general-bonito,
+    .diagrama-estados {
+      background: #f8fafc;
+      border-radius: 22px;
+      border: 4px solid #38bdf8;
+      padding: 18px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      box-shadow: inset 0 0 18px rgba(2, 6, 23, 0.15);
+    }
+
+    .titulo-svg {
+      text-align: center;
+      color: #0369a1;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .subtitulo-svg {
+      text-align: center;
+      color: #334155;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    svg {
+      display: block;
+      min-width: 980px;
+      width: 100%;
+      height: auto;
+      background: linear-gradient(180deg, #ffffff, #eff6ff);
+      border-radius: 16px;
+    }
+
+    .edge-base {
+      stroke: #93c5fd;
+      stroke-width: 2;
+      fill: none;
+      opacity: 0.55;
+    }
+
+    .edge-selected {
+      stroke: #0284c7;
+      stroke-width: 3;
+      fill: none;
+    }
+
+    .edge-cancel {
+      stroke: #ef4444;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-dasharray: 7 5;
+    }
+
+    .edge-pickup {
+      stroke: #16a34a;
+      stroke-width: 3;
+      fill: none;
+    }
+
+    .edge-money {
+      stroke: #0284c7;
+      stroke-width: 2.25;
+      fill: none;
+      opacity: 0.82;
+    }
+
+    .edge-money-final {
+      stroke: #16a34a;
+      stroke-width: 2.8;
+      fill: none;
+      opacity: 0.9;
+    }
+
+    .edge-stay {
+      stroke: #64748b;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-dasharray: 5 4;
+      opacity: 0.75;
+    }
+
+    .edge-label-bg {
+      fill: #ffffff;
+      stroke: #bfdbfe;
+      stroke-width: 1;
+      rx: 8;
+    }
+
+    .edge-label {
+      fill: #075985;
+      font-size: 13px;
+      font-weight: bold;
+      text-anchor: middle;
+    }
+
+    .edge-label-mini {
+      fill: #075985;
+      font-size: 10px;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .cancel-label {
+      fill: #991b1b;
+      font-size: 12px;
+      font-weight: bold;
+      text-anchor: middle;
+    }
+
+    .node-circle {
+      fill: #ffffff;
+      stroke: #38bdf8;
+      stroke-width: 3;
+      filter: drop-shadow(0 4px 5px rgba(2, 132, 199, 0.25));
+    }
+
+    .node-start {
+      fill: #fef3c7;
+      stroke: #f59e0b;
+      stroke-width: 4;
+    }
+
+    .node-final {
+      fill: #dcfce7;
+      stroke: #16a34a;
+      stroke-width: 6;
+    }
+
+    .node-wait {
+      fill: #e0f2fe;
+      stroke: #0284c7;
+      stroke-width: 4;
+    }
+
+    .node-text {
+      fill: #0f172a;
+      font-size: 13px;
+      font-weight: bold;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .node-small {
+      fill: #475569;
+      font-size: 11px;
+      font-weight: bold;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .panel-transiciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .info-transicion {
+      background: #e0f2fe;
+      color: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.6;
+    }
+
+    .info-transicion strong {
+      color: #0369a1;
+    }
+
+    .leyenda-automata {
+      background: #fef9c3;
+      color: #422006;
+      border: 2px solid #facc15;
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.6;
+    }
+
+    .reglas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .regla {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 16px;
+      padding: 14px;
+      color: #dbeafe;
+      line-height: 1.6;
+    }
+
+    .regla strong {
+      color: #facc15;
+    }
+
+    /* Tabla de transición estilo imagen del curso */
+    .tabla-mef {
+      background: #ffffff;
+      color: #0f172a;
+      border-collapse: collapse;
+      min-width: 1200px;
+      font-size: 13px;
+      border: 4px solid #38bdf8;
+    }
+
+    .tabla-mef th {
+      background: #ffffff;
+      color: #0369a1;
+      border: 3px solid #38bdf8;
+      padding: 10px;
+      text-align: center;
+      font-weight: 900;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .tabla-mef .entrada-header {
+      color: #0284c7;
+      font-size: 20px;
+      background: #f8fbff;
+    }
+
+    .tabla-mef .estado-header {
+      color: #0284c7;
+      font-size: 18px;
+      background: #f8fbff;
+    }
+
+    .tabla-mef td {
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #7dd3fc;
+      padding: 9px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .tabla-mef td:first-child {
+      background: #f0f9ff;
+      color: #0f172a;
+      font-weight: 900;
+    }
+
+    .tabla-mef .estado-inicial-tabla {
+      color: #b45309;
+      font-weight: 900;
+    }
+
+    .tabla-mef .celda-final {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 900;
+    }
+
+    .tabla-mef .celda-cancelar {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 900;
+    }
+
+    .tabla-mef .celda-espera {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .tabla-mef .flecha-inicial {
+      color: #0284c7;
+      font-size: 19px;
+      font-weight: 900;
+      margin-right: 6px;
+    }
+
+
+    /* Marco para que "Estado" quede fuera de la tabla, como en el ejemplo */
+    .tabla-estados-marco {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .estado-lateral {
+      color: #38bdf8;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      writing-mode: horizontal-tb;
+    }
+
+    .tabla-scroll-con-estado {
+      width: 100%;
+    }
+
+    .tabla-mef .estado-header-vacio {
+      background: #ffffff;
+      color: transparent;
+    }
+
+    .tabla-mef .estado-final-tabla {
+      color: #14532d;
+      font-weight: 900;
+    }
+
+    .tabla-mef .texto-vuelto {
+      color: #166534;
+      font-weight: 900;
+    }
+
+
+    footer {
+      text-align: center;
+      color: #94a3b8;
+      margin-top: 25px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1120px) {
+      .cuerpo-maquina {
+        grid-template-columns: 1fr;
+      }
+
+      .productos {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .reglas,
+      .panel-transiciones {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 14px;
+      }
+
+      header h1 {
+        font-size: 27px;
+      }
+
+      .productos {
+        grid-template-columns: 1fr;
+      }
+
+      .monedas {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .codigo-input {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Máquina Expendedora con Tabla y Diagrama de Estados</h1>
+    <p>Selección por código, monedas reales, tabla del siguiente estado, diagrama concordante, vuelto y recojo.</p>
+  </header>
+
+  <main class="contenedor-principal">
+
+    <section class="maquina-expendedora">
+      <div class="maquina-titulo">
+        <h2>EXPENDEDORA AUTOMÁTICA</h2>
+        <span>Modelo con estados, entradas reales y salidas de la máquina</span>
+      </div>
+
+      <div class="cuerpo-maquina">
+        <div class="vitrina">
+          <h3>Vitrina de productos con código</h3>
+          <div class="productos" id="zonaProductos"></div>
+        </div>
+
+        <div class="panel-control">
+          <div class="pantalla">
+            <h3>PANTALLA DIGITAL</h3>
+
+            <div class="linea-pantalla">
+              <span>Código seleccionado:</span>
+              <strong id="codigoSeleccionado">Ninguno</strong>
+            </div>
+
+            <div class="linea-pantalla">
+              <span>Producto seleccionado:</span>
+              <strong id="productoSeleccionado">Ninguno</strong>
+            </div>
+
+            <div class="linea-pantalla">
+              <span>Precio:</span>
+              <strong id="precioProducto">S/ 0.00</strong>
+            </div>
+
+            <div class="linea-pantalla">
+              <span>Saldo ingresado:</span>
+              <strong id="saldoIngresado">S/ 0.00</strong>
+            </div>
+
+            <div class="linea-pantalla">
+              <span>Falta pagar:</span>
+              <strong id="faltaPagar">S/ 0.00</strong>
+            </div>
+
+            <div class="linea-pantalla">
+              <span>Vuelto:</span>
+              <strong id="vuelto">S/ 0.00</strong>
+            </div>
+
+            <div class="mensaje" id="mensaje">
+              Bienvenido. Ingresa el código del producto o selecciona uno desde la vitrina.
+            </div>
+
+            <div class="bandeja" id="bandeja">
+              Bandeja de entrega vacía
+            </div>
+
+            <button class="btn-recoger" id="btnRecoger" onclick="recogerProducto()">
+              Recoger producto
+            </button>
+          </div>
+
+          <div class="codigo-box">
+            <h3>Seleccionar producto por código</h3>
+            <div class="codigo-input">
+              <input id="inputCodigo" type="text" placeholder="Ejemplo: A1" maxlength="2" onkeydown="seleccionarConEnter(event)">
+              <button onclick="seleccionarPorCodigo()">Elegir</button>
+            </div>
+          </div>
+
+          <div class="ranura">
+            <h3>Ranura de monedas</h3>
+            <div class="monedas">
+              <button class="moneda" onclick="insertarMoneda(10)">S/ 0.10</button>
+              <button class="moneda" onclick="insertarMoneda(20)">S/ 0.20</button>
+              <button class="moneda" onclick="insertarMoneda(50)">S/ 0.50</button>
+              <button class="moneda" onclick="insertarMoneda(100)">S/ 1.00</button>
+              <button class="moneda" onclick="insertarMoneda(200)">S/ 2.00</button>
+              <button class="moneda" onclick="insertarMoneda(500)">S/ 5.00</button>
+            </div>
+          </div>
+
+          <div class="acciones">
+            <button class="btn btn-cancelar" id="btnCancelar" onclick="cancelarCompra()">Cancelar compra</button>
+            <button class="btn btn-reiniciar" id="btnReiniciar" onclick="reiniciarTodo()">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="base-maquina">
+        Salidas: producto en bandeja, vuelto, devolución por cancelación y regreso al estado inicial.
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2>1. Explicación de la lógica</h2>
+
+      <p>
+        La máquina tiene estados de saldo. Primero se debe ingresar el código del producto.
+        Después, cada moneda ingresada lleva a otro estado. Si el nuevo saldo alcanza o supera el precio,
+        la máquina coloca el producto en la bandeja y calcula el vuelto.
+      </p>
+
+      <div class="resaltado">
+        <strong>Estados:</strong> Sin producto seleccionado, S/0.00, S/0.10, S/0.20, etc. <br>
+        <strong>Entradas:</strong> Código del producto, S/0.10, S/0.20, S/0.50, S/1.00, S/2.00, S/5.00, Cancelar y Recoger. <br>
+        <strong>Salida:</strong> producto en bandeja, vuelto, devolución del dinero o nueva compra.
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2>2. Diagrama general de todos los productos</h2>
+
+      <p>
+        Este diagrama muestra los códigos de selección, el producto, su precio y su estado final.
+      </p>
+
+      <div class="diagrama-general-bonito">
+        <div class="titulo-svg">Diagrama general de productos y códigos</div>
+        <div class="subtitulo-svg">Código → producto → precio → estado final</div>
+        <svg id="svgProductosGeneral"></svg>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2>3. Diagrama general del proceso de la máquina</h2>
+
+      <p>
+        El proceso general inicia sin producto seleccionado. Después se ingresa el código del producto,
+        se insertan monedas, se valida el saldo y, si el pago es suficiente, el producto queda en la bandeja hasta ser recogido.
+      </p>
+
+      <div class="diagrama-general-bonito">
+        <div class="titulo-svg">Diagrama general de funcionamiento</div>
+        <div class="subtitulo-svg">Estados principales, entradas y salidas del proceso completo</div>
+        <svg id="svgGeneralFuncionamiento" viewBox="0 0 1180 560" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowGeneralBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+              <path d="M 0 0 L 12 6 L 0 12 z" fill="#0284c7"></path>
+            </marker>
+            <marker id="arrowGeneralRed" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+              <path d="M 0 0 L 12 6 L 0 12 z" fill="#ef4444"></path>
+            </marker>
+            <marker id="arrowGeneralGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+              <path d="M 0 0 L 12 6 L 0 12 z" fill="#16a34a"></path>
+            </marker>
+          </defs>
+
+          <line x1="28" y1="130" x2="82" y2="130" class="edge-selected" marker-end="url(#arrowGeneralBlue)"></line>
+          <path d="M 160 130 L 285 130" class="edge-selected" marker-end="url(#arrowGeneralBlue)"></path>
+          <path d="M 365 130 L 490 130" class="edge-selected" marker-end="url(#arrowGeneralBlue)"></path>
+          <path d="M 570 130 L 695 130" class="edge-selected" marker-end="url(#arrowGeneralBlue)"></path>
+          <path d="M 775 130 L 900 130" class="edge-pickup" marker-end="url(#arrowGeneralGreen)"></path>
+          <path d="M 980 130 L 1082 130" class="edge-pickup" marker-end="url(#arrowGeneralGreen)"></path>
+
+          <path d="M 530 170 Q 530 255 530 255 Q 530 225 530 170" class="edge-selected" marker-end="url(#arrowGeneralBlue)"></path>
+          <path d="M 530 170 Q 410 395 120 395 Q 70 395 100 170" class="edge-cancel" marker-end="url(#arrowGeneralRed)"></path>
+          <path d="M 1120 170 Q 1120 465 120 465 Q 70 465 100 170" class="edge-pickup" marker-end="url(#arrowGeneralGreen)"></path>
+
+          <rect x="180" y="98" width="115" height="24" class="edge-label-bg"></rect>
+          <text x="238" y="114" class="edge-label">Código</text>
+
+          <rect x="386" y="98" width="122" height="24" class="edge-label-bg"></rect>
+          <text x="447" y="114" class="edge-label">Monedas</text>
+
+          <rect x="590" y="98" width="90" height="24" class="edge-label-bg"></rect>
+          <text x="635" y="114" class="edge-label">Verificar</text>
+
+          <rect x="802" y="98" width="95" height="24" class="edge-label-bg"></rect>
+          <text x="849" y="114" class="edge-label">Pago completo</text>
+
+          <rect x="990" y="98" width="85" height="24" class="edge-label-bg"></rect>
+          <text x="1032" y="114" class="edge-label">Recoger</text>
+
+          <rect x="445" y="228" width="170" height="24" class="edge-label-bg"></rect>
+          <text x="530" y="244" class="edge-label">Saldo insuficiente</text>
+
+          <rect x="220" y="368" width="225" height="24" class="edge-label-bg"></rect>
+          <text x="332" y="384" class="cancel-label">Cancelar / devolver saldo</text>
+
+          <circle cx="120" cy="130" r="40" class="node-circle node-start"></circle>
+          <text x="120" y="119" class="node-text">Sin</text>
+          <text x="120" y="137" class="node-small">producto</text>
+          <text x="120" y="152" class="node-small">seleccionado</text>
+
+          <circle cx="325" cy="130" r="40" class="node-circle"></circle>
+          <text x="325" y="116" class="node-text">Producto</text>
+          <text x="325" y="136" class="node-small">elegido</text>
+
+          <circle cx="530" cy="130" r="40" class="node-circle node-wait"></circle>
+          <text x="530" y="116" class="node-text">Saldo</text>
+          <text x="530" y="136" class="node-small">acumulado</text>
+
+          <circle cx="735" cy="130" r="40" class="node-circle"></circle>
+          <text x="735" y="116" class="node-text">Pago</text>
+          <text x="735" y="136" class="node-small">suficiente</text>
+
+          <circle cx="940" cy="130" r="40" class="node-circle node-final"></circle>
+          <circle cx="940" cy="130" r="31" fill="none" stroke="#16a34a" stroke-width="3"></circle>
+          <text x="940" y="112" class="node-text">Producto</text>
+          <text x="940" y="130" class="node-small">en bandeja</text>
+          <text x="940" y="148" class="node-small">+ vuelto</text>
+
+          <circle cx="1120" cy="130" r="40" class="node-circle node-start"></circle>
+          <text x="1120" y="120" class="node-text">Inicio</text>
+          <text x="1120" y="140" class="node-small">nueva compra</text>
+
+          <text x="590" y="520" fill="#334155" font-size="16" font-weight="bold" text-anchor="middle">
+            Si se cancela antes de la entrega, la máquina devuelve el saldo y vuelve al inicio.
+          </text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2>4. Diagramas de estados por producto</h2>
+
+      <p>
+        El diagrama usa exactamente las mismas entradas que aparecen en la tabla: Código, S/0.10, S/0.20,
+        S/0.50, S/1.00, S/2.00, S/5.00, Cancelar y Recoger. No se usan abreviaturas como m10.
+      </p>
+
+      <div class="selector-productos" id="selectorDiagramas"></div>
+
+      <div class="descripcion-diagrama" id="descripcionDiagrama"></div>
+
+      <div class="diagrama-estados">
+        <div class="titulo-svg" id="tituloSvg">Diagrama de estados</div>
+        <div class="subtitulo-svg">
+          Las flechas del diagrama tienen las mismas entradas que las columnas de la tabla.
+        </div>
+
+        <svg id="svgDiagrama"></svg>
+
+        <div class="panel-transiciones">
+          <div class="info-transicion" id="infoTransicion">
+            Transiciones del producto seleccionado.
+          </div>
+
+          <div class="leyenda-automata">
+            <strong>Leyenda:</strong><br>
+            Cada círculo representa un estado. <br>
+            Las flechas muestran la entrada que cambia de estado. <br>
+            Si el saldo alcanza o supera el precio, pasa a producto en bandeja. <br>
+            Cancelar devuelve el dinero y Recoger vuelve al inicio.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2>5. Tabla del siguiente estado del producto seleccionado</h2>
+
+      <p>
+        Esta tabla tiene el mismo diseño lógico que la tabla del ejemplo: el estado actual está a la izquierda,
+        las entradas están arriba y cada celda muestra el siguiente estado. El diagrama anterior se construye
+        con estas mismas entradas.
+      </p>
+
+      <div class="selector-productos" id="selectorTablas"></div>
+
+      <div class="tabla-estados-marco">
+        <div class="estado-lateral">Estado</div>
+        <div class="tabla-scroll tabla-scroll-con-estado">
+          <table id="tablaEstados" class="tabla-mef"></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2>6. Tabla general de entradas, procesos y salidas</h2>
+
+      <div class="tabla-scroll">
+        <table class="tabla-mef">
+          <thead>
+            <tr>
+              <th>Entrada</th>
+              <th>Proceso realizado</th>
+              <th>Salida obtenida</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>Código del producto</td>
+              <td>Identifica el producto y su precio.</td>
+              <td>Producto seleccionado en pantalla.</td>
+            </tr>
+
+            <tr>
+              <td>S/0.10, S/0.20, S/0.50, S/1.00, S/2.00, S/5.00</td>
+              <td>Suma la moneda al saldo.</td>
+              <td>Nuevo saldo o producto en bandeja si alcanza el precio.</td>
+            </tr>
+
+            <tr>
+              <td>Cancelar</td>
+              <td>Interrumpe la operación antes de entregar.</td>
+              <td>Devuelve saldo y vuelve al inicio.</td>
+            </tr>
+
+            <tr>
+              <td>Recoger</td>
+              <td>Confirma retiro del producto.</td>
+              <td>La máquina vuelve al estado inicial.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Proyecto: Máquina expendedora con tabla del siguiente estado, diagrama concordante, códigos de productos y vuelto.
+    </footer>
+
+  </main>
+
+  <script>
+    const monedas = [
+      { valor: 10, texto: "S/0.10", avance: 1 },
+      { valor: 20, texto: "S/0.20", avance: 2 },
+      { valor: 50, texto: "S/0.50", avance: 5 },
+      { valor: 100, texto: "S/1.00", avance: 10 },
+      { valor: 200, texto: "S/2.00", avance: 20 },
+      { valor: 500, texto: "S/5.00", avance: 50 }
+    ];
+
+    const productos = [
+      {
+        codigo: "A1",
+        nombre: "Galleta Oreo",
+        precio: 150,
+        color1: "#111827",
+        color2: "#60a5fa",
+        etiqueta: "OREO",
+        simbolo: "🍪"
+      },
+      {
+        codigo: "A2",
+        nombre: "Cua Cua",
+        precio: 180,
+        color1: "#7c2d12",
+        color2: "#facc15",
+        etiqueta: "CUA CUA",
+        simbolo: "🍫"
+      },
+      {
+        codigo: "A3",
+        nombre: "Agua San Luis",
+        precio: 200,
+        color1: "#0ea5e9",
+        color2: "#e0f2fe",
+        etiqueta: "AGUA",
+        simbolo: "💧"
+      },
+      {
+        codigo: "B1",
+        nombre: "Sublime",
+        precio: 230,
+        color1: "#1d4ed8",
+        color2: "#fde047",
+        etiqueta: "SUBLIME",
+        simbolo: "🍫"
+      },
+      {
+        codigo: "B2",
+        nombre: "Papas Lays",
+        precio: 270,
+        color1: "#dc2626",
+        color2: "#facc15",
+        etiqueta: "LAYS",
+        simbolo: "🍟"
+      },
+      {
+        codigo: "B3",
+        nombre: "Frugos",
+        precio: 320,
+        color1: "#f97316",
+        color2: "#fed7aa",
+        etiqueta: "FRUGOS",
+        simbolo: "🧃"
+      },
+      {
+        codigo: "C1",
+        nombre: "Inca Kola",
+        precio: 350,
+        color1: "#facc15",
+        color2: "#fef08a",
+        etiqueta: "INCA",
+        simbolo: "🥤"
+      },
+      {
+        codigo: "C2",
+        nombre: "Chocman",
+        precio: 390,
+        color1: "#78350f",
+        color2: "#fbbf24",
+        etiqueta: "CHOCMAN",
+        simbolo: "🍩"
+      }
+    ];
+
+    productos.forEach(p => {
+      p.imagen = crearImagenProducto(p);
+    });
+
+    let productoActual = null;
+    let productoEnBandeja = null;
+    let saldo = 0;
+    let productoDiagramaActual = productos[0];
+    let entregaPendiente = false;
+
+    const zonaProductos = document.getElementById("zonaProductos");
+    const productoSeleccionado = document.getElementById("productoSeleccionado");
+    const codigoSeleccionado = document.getElementById("codigoSeleccionado");
+    const precioProducto = document.getElementById("precioProducto");
+    const saldoIngresado = document.getElementById("saldoIngresado");
+    const faltaPagar = document.getElementById("faltaPagar");
+    const vuelto = document.getElementById("vuelto");
+    const mensaje = document.getElementById("mensaje");
+    const bandeja = document.getElementById("bandeja");
+    const btnRecoger = document.getElementById("btnRecoger");
+    const btnCancelar = document.getElementById("btnCancelar");
+    const inputCodigo = document.getElementById("inputCodigo");
+
+    const selectorDiagramas = document.getElementById("selectorDiagramas");
+    const selectorTablas = document.getElementById("selectorTablas");
+    const descripcionDiagrama = document.getElementById("descripcionDiagrama");
+    const svgDiagrama = document.getElementById("svgDiagrama");
+    const svgProductosGeneral = document.getElementById("svgProductosGeneral");
+    const tablaEstados = document.getElementById("tablaEstados");
+    const tituloSvg = document.getElementById("tituloSvg");
+    const infoTransicion = document.getElementById("infoTransicion");
+
+    function formato(cents) {
+      return "S/ " + (cents / 100).toFixed(2);
+    }
+
+    function formatoCompacto(cents) {
+      return "S/" + (cents / 100).toFixed(2);
+    }
+
+    function estadoTexto(cents) {
+      return formato(cents);
+    }
+
+    function finalTexto(producto) {
+      return formato(producto.precio) + " o más";
+    }
+
+    function crearImagenProducto(producto) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
+          <defs>
+            <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%" stop-color="${producto.color1}"/>
+              <stop offset="100%" stop-color="${producto.color2}"/>
+            </linearGradient>
+          </defs>
+          <rect x="12" y="18" width="116" height="104" rx="22" fill="url(#g)" stroke="#0f172a" stroke-width="4"/>
+          <rect x="22" y="28" width="96" height="84" rx="16" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+          <text x="70" y="58" text-anchor="middle" font-size="30">${producto.simbolo}</text>
+          <text x="70" y="84" text-anchor="middle" font-family="Arial" font-weight="900" font-size="16" fill="#ffffff" stroke="#0f172a" stroke-width="0.5">${producto.etiqueta}</text>
+          <text x="70" y="104" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="#f8fafc">${producto.codigo} · ${formato(producto.precio)}</text>
+        </svg>
+      `;
+
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function cargarProductos() {
+      zonaProductos.innerHTML = "";
+
+      productos.forEach(producto => {
+        const card = document.createElement("div");
+        card.className = "producto";
+        card.id = "producto-" + producto.codigo;
+        card.onclick = () => seleccionarProducto(producto);
+
+        card.innerHTML = `
+          <span class="codigo-producto">${producto.codigo}</span>
+          <img class="img-producto" src="${producto.imagen}" alt="Imagen de ${producto.nombre}">
+          <h4>${producto.nombre}</h4>
+          <strong>${formato(producto.precio)}</strong>
+          <small>Final: ${finalTexto(producto)}</small>
+        `;
+
+        zonaProductos.appendChild(card);
+      });
+    }
+
+    function seleccionarConEnter(event) {
+      if (event.key === "Enter") {
+        seleccionarPorCodigo();
+      }
+    }
+
+    function seleccionarPorCodigo() {
+      const codigo = inputCodigo.value.trim().toUpperCase();
+      const producto = productos.find(p => p.codigo === codigo);
+
+      if (!producto) {
+        mensaje.innerHTML = `Código <strong>${codigo || "(vacío)"}</strong> no existe. Usa códigos como A1, A2, B1 o C1.`;
+        return;
+      }
+
+      seleccionarProducto(producto);
+    }
+
+    function seleccionarProducto(producto) {
+      if (entregaPendiente) {
+        mensaje.innerHTML = "Primero recoge el producto que está en la bandeja para iniciar una nueva compra.";
+        return;
+      }
+
+      productoActual = producto;
+      inputCodigo.value = producto.codigo;
+
+      document.querySelectorAll(".producto").forEach(p => p.classList.remove("activo"));
+      document.getElementById("producto-" + producto.codigo).classList.add("activo");
+
+      mensaje.innerHTML = `
+        Código ingresado: <strong>${producto.codigo}</strong>.
+        Producto seleccionado: <strong>${producto.nombre}</strong>.
+        Precio: <strong>${formato(producto.precio)}</strong>.
+      `;
+
+      if (saldo >= producto.precio) {
+        entregarProducto();
+      } else {
+        actualizarPantalla();
+      }
+    }
+
+    function insertarMoneda(moneda) {
+      if (entregaPendiente) {
+        mensaje.innerHTML = "No se pueden ingresar más monedas. Primero recoge el producto de la bandeja.";
+        return;
+      }
+
+      const monedaInfo = monedas.find(m => m.valor === moneda);
+
+      if (!productoActual) {
+        mensaje.innerHTML = `
+          No se acepta la moneda <strong>${formato(moneda)}</strong> todavía.<br>
+          Primero debes ingresar el <strong>código del producto</strong>.
+        `;
+        bandeja.innerHTML = "Bandeja de entrega vacía";
+        actualizarPantalla();
+        return;
+      }
+
+      const saldoAnterior = saldo;
+      saldo += moneda;
+      bandeja.innerHTML = "Bandeja de entrega vacía";
+
+      if (saldo >= productoActual.precio) {
+        entregarProducto(saldoAnterior, monedaInfo);
+      } else {
+        const falta = productoActual.precio - saldo;
+        mensaje.innerHTML = `
+          Estado anterior: <strong>${estadoTexto(saldoAnterior)}</strong>.<br>
+          Entrada: <strong>${monedaInfo.texto}</strong> → siguiente estado:
+          <strong>${estadoTexto(saldo)}</strong>.<br>
+          Falta pagar <strong>${formato(falta)}</strong>.
+        `;
+        actualizarPantalla();
+      }
+    }
+
+    function entregarProducto(saldoAnterior = null, monedaInfo = null) {
+      entregaPendiente = true;
+      productoEnBandeja = productoActual;
+
+      const cambio = saldo - productoActual.precio;
+      const transicionPago = monedaInfo && saldoAnterior !== null
+        ? `Estado anterior: ${estadoTexto(saldoAnterior)}. Entrada: ${monedaInfo.texto}.`
+        : `Pago completo.`;
+
+      codigoSeleccionado.innerText = productoActual.codigo;
+      productoSeleccionado.innerText = productoActual.nombre;
+      precioProducto.innerText = formato(productoActual.precio);
+      saldoIngresado.innerText = formato(saldo);
+      faltaPagar.innerText = formato(0);
+      vuelto.innerText = formato(cambio);
+
+      if (cambio > 0) {
+        mensaje.innerHTML = `
+          ${transicionPago}<br>
+          Siguiente estado: <strong>${finalTexto(productoActual)}</strong>.<br>
+          Producto en bandeja: <strong>${productoActual.nombre}</strong>.<br>
+          Vuelto: <strong>${formato(cambio)}</strong>.
+        `;
+      } else {
+        mensaje.innerHTML = `
+          ${transicionPago}<br>
+          Siguiente estado: <strong>${finalTexto(productoActual)}</strong>.<br>
+          Producto en bandeja: <strong>${productoActual.nombre}</strong>.<br>
+          Sin vuelto.
+        `;
+      }
+
+      bandeja.innerHTML = `
+        <div class="producto-bandeja">
+          <img src="${productoActual.imagen}" alt="${productoActual.nombre}">
+          <span>Producto esperando recojo:<br><strong>${productoActual.nombre}</strong></span>
+        </div>
+      `;
+
+      btnRecoger.classList.add("visible");
+      btnCancelar.disabled = true;
+
+      document.querySelectorAll(".moneda").forEach(btn => btn.disabled = true);
+      document.querySelectorAll(".producto").forEach(p => p.classList.add("bloqueado"));
+    }
+
+    function recogerProducto() {
+      if (!entregaPendiente) {
+        mensaje.innerText = "No hay producto pendiente de recoger.";
+        return;
+      }
+
+      const nombreRecogido = productoEnBandeja.nombre;
+
+      saldo = 0;
+      productoActual = null;
+      productoEnBandeja = null;
+      entregaPendiente = false;
+
+      document.querySelectorAll(".producto").forEach(p => {
+        p.classList.remove("activo");
+        p.classList.remove("bloqueado");
+      });
+
+      document.querySelectorAll(".moneda").forEach(btn => btn.disabled = false);
+      btnRecoger.classList.remove("visible");
+      btnCancelar.disabled = false;
+      inputCodigo.value = "";
+
+      actualizarPantalla();
+      bandeja.innerHTML = "Bandeja de entrega vacía";
+      mensaje.innerHTML = `Producto recogido: <strong>${nombreRecogido}</strong>. La máquina volvió al inicio.`;
+    }
+
+    function cancelarCompra() {
+      if (entregaPendiente) {
+        mensaje.innerHTML = "No puedes cancelar porque el producto ya fue entregado. Primero debes recogerlo.";
+        return;
+      }
+
+      if (saldo > 0) {
+        mensaje.innerHTML = `
+          Compra cancelada. La máquina devuelve <strong>${formato(saldo)}</strong> y vuelve al inicio.
+        `;
+        bandeja.innerHTML = `Dinero devuelto: <strong>${formato(saldo)}</strong>`;
+      } else {
+        mensaje.innerText = "No hay dinero ingresado para devolver. La máquina permanece en el inicio.";
+        bandeja.innerHTML = "Bandeja de entrega vacía";
+      }
+
+      saldo = 0;
+      productoActual = null;
+
+      document.querySelectorAll(".producto").forEach(p => p.classList.remove("activo"));
+      inputCodigo.value = "";
+      actualizarPantalla();
+    }
+
+    function reiniciarTodo() {
+      saldo = 0;
+      productoActual = null;
+      productoEnBandeja = null;
+      entregaPendiente = false;
+
+      document.querySelectorAll(".producto").forEach(p => {
+        p.classList.remove("activo");
+        p.classList.remove("bloqueado");
+      });
+
+      document.querySelectorAll(".moneda").forEach(btn => btn.disabled = false);
+      btnRecoger.classList.remove("visible");
+      btnCancelar.disabled = false;
+      inputCodigo.value = "";
+
+      mensaje.innerText = "Sistema reiniciado. Ingresa un código de producto o selecciona desde la vitrina.";
+      bandeja.innerHTML = "Bandeja de entrega vacía";
+      actualizarPantalla();
+    }
+
+    function actualizarPantalla() {
+      if (productoActual) {
+        codigoSeleccionado.innerText = productoActual.codigo;
+        productoSeleccionado.innerText = productoActual.nombre;
+        precioProducto.innerText = formato(productoActual.precio);
+        faltaPagar.innerText = formato(Math.max(productoActual.precio - saldo, 0));
+      } else {
+        codigoSeleccionado.innerText = "Ninguno";
+        productoSeleccionado.innerText = "Ninguno";
+        precioProducto.innerText = formato(0);
+        faltaPagar.innerText = formato(0);
+      }
+
+      saldoIngresado.innerText = formato(saldo);
+
+      if (!entregaPendiente) {
+        vuelto.innerText = formato(0);
+      }
+    }
+
+    function crearSelectores() {
+      selectorDiagramas.innerHTML = "";
+      selectorTablas.innerHTML = "";
+
+      productos.forEach(producto => {
+        const texto = `${producto.codigo} - ${producto.nombre} (${formato(producto.precio)})`;
+
+        const btn1 = document.createElement("button");
+        btn1.innerText = texto;
+        btn1.onclick = () => cambiarDiagrama(producto);
+
+        const btn2 = document.createElement("button");
+        btn2.innerText = texto;
+        btn2.onclick = () => cambiarDiagrama(producto);
+
+        selectorDiagramas.appendChild(btn1);
+        selectorTablas.appendChild(btn2);
+      });
+
+      actualizarBotones();
+    }
+
+    function cambiarDiagrama(producto) {
+      productoDiagramaActual = producto;
+      actualizarBotones();
+      generarDescripcion(producto);
+      generarDiagramaEstados(producto);
+      generarTablaEstados(producto);
+    }
+
+    function actualizarBotones() {
+      const botonesD = selectorDiagramas.querySelectorAll("button");
+      const botonesT = selectorTablas.querySelectorAll("button");
+
+      botonesD.forEach((btn, index) => {
+        btn.classList.toggle("activo", productos[index].codigo === productoDiagramaActual.codigo);
+      });
+
+      botonesT.forEach((btn, index) => {
+        btn.classList.toggle("activo", productos[index].codigo === productoDiagramaActual.codigo);
+      });
+    }
+
+    function generarDescripcion(producto) {
+      descripcionDiagrama.innerHTML = `
+        <h3>Descripción del diagrama: ${producto.codigo} - ${producto.nombre}</h3>
+
+        <p>
+          Este diagrama representa la misma lógica de la tabla del siguiente estado.
+          El producto seleccionado es <strong>${producto.nombre}</strong>, su código es
+          <strong>${producto.codigo}</strong>, su precio es <strong>${formato(producto.precio)}</strong>
+          y su estado final es <strong>${finalTexto(producto)}</strong>.
+        </p>
+
+        <ul>
+          <li><strong>Estado inicial:</strong> Sin producto seleccionado.</li>
+          <li><strong>Entrada de selección:</strong> Código ${producto.codigo}.</li>
+          <li><strong>Entradas de pago:</strong> S/0.10, S/0.20, S/0.50, S/1.00, S/2.00 y S/5.00.</li>
+          <li><strong>Estado final:</strong> ${finalTexto(producto)}. Allí el producto pasa a la bandeja.</li>
+          <li><strong>Cancelar:</strong> devuelve el saldo y vuelve al inicio.</li>
+          <li><strong>Recoger:</strong> retira el producto y vuelve al inicio.</li>
+        </ul>
+      `;
+    }
+
+    function estadoSiguiente(estado, moneda, precio) {
+      const nuevoSaldo = estado + moneda.valor;
+      if (nuevoSaldo >= precio) return "FINAL";
+      return nuevoSaldo;
+    }
+
+    function transicionSiguiente(estado, entrada, producto) {
+      if (estado === "SIN_PRODUCTO") {
+        if (entrada === "CODIGO") return 0;
+        return "SIN_PRODUCTO";
+      }
+
+      if (estado === "FINAL") {
+        if (entrada === "RECOGER") return "SIN_PRODUCTO";
+        return "FINAL";
+      }
+
+      if (entrada === "CODIGO") return estado;
+      if (entrada === "CANCELAR") return "SIN_PRODUCTO";
+      if (entrada === "RECOGER") return estado;
+
+      return estadoSiguiente(estado, entrada, producto.precio);
+    }
+
+    function estadoClave(estado) {
+      return String(estado);
+    }
+
+    function agruparTransicionesMonedas(estado, producto) {
+      const grupos = {};
+
+      monedas.forEach(moneda => {
+        const destino = transicionSiguiente(estado, moneda, producto);
+        const clave = estadoClave(destino);
+
+        if (!grupos[clave]) {
+          grupos[clave] = {
+            destino,
+            entradas: []
+          };
+        }
+
+        grupos[clave].entradas.push(moneda.texto);
+      });
+
+      return Object.values(grupos);
+    }
+
+    function generarEstados(precio) {
+      const estados = ["SIN_PRODUCTO"];
+
+      for (let s = 0; s < precio; s += 10) {
+        estados.push(s);
+      }
+
+      estados.push("FINAL");
+      return estados;
+    }
+
+    function estadoNombreParaTabla(estado, producto, inicial = false) {
+      if (estado === "SIN_PRODUCTO") {
+        return `${inicial ? '<span class="flecha-inicial">→</span>' : ""}Sin producto<br>seleccionado`;
+      }
+
+      if (estado === "FINAL") {
+        return `${finalTexto(producto)}<br>Producto en bandeja`;
+      }
+
+      return `${estadoTexto(estado)}`;
+    }
+
+    function siguienteTexto(estado, entrada, producto) {
+      if (estado === "SIN_PRODUCTO") {
+        if (entrada === "CODIGO") return `${estadoTexto(0)}<br>Producto ${producto.codigo}`;
+        if (entrada === "CANCELAR") return `Sin producto<br>seleccionado`;
+        return `Primero ingrese<br>código ${producto.codigo}`;
+      }
+
+      if (estado === "FINAL") {
+        if (entrada === "RECOGER") return `Sin producto<br>seleccionado`;
+        return `Producto en bandeja<br>esperando recojo`;
+      }
+
+      if (entrada === "CODIGO") {
+        return `Permanece en<br>${estadoTexto(estado)}`;
+      }
+
+      if (entrada === "CANCELAR") {
+        if (estado === 0) return `Sin producto<br>seleccionado`;
+        return `Devuelve ${formato(estado)}<br>Inicio`;
+      }
+
+      if (entrada === "RECOGER") {
+        return `No aplica<br>sin producto en bandeja`;
+      }
+
+      const nuevo = estado + entrada.valor;
+
+      if (nuevo >= producto.precio) {
+        const vueltoCalculado = nuevo - producto.precio;
+        if (vueltoCalculado > 0) {
+          return `${finalTexto(producto)}<br>Vuelto ${formato(vueltoCalculado)}`;
+        }
+
+        return `${finalTexto(producto)}<br>Sin vuelto`;
+      }
+
+      return `${estadoTexto(nuevo)}`;
+    }
+
+    function claseCelda(estado, entrada, producto) {
+      if (estado === "FINAL") {
+        if (entrada === "RECOGER") return "celda-final";
+        return "celda-espera";
+      }
+
+      if (entrada === "CANCELAR") return "celda-cancelar";
+
+      if (typeof entrada === "object") {
+        const nuevo = estado === "SIN_PRODUCTO" ? 0 : estado + entrada.valor;
+        if (estado !== "SIN_PRODUCTO" && nuevo >= producto.precio) {
+          return "celda-final";
+        }
+      }
+
+      if (estado === "SIN_PRODUCTO" && entrada !== "CODIGO") return "celda-espera";
+
+      return "";
+    }
+
+    function generarTablaEstados(producto) {
+      const estados = generarEstados(producto.precio);
+
+      let html = `
+        <thead>
+          <tr>
+            <th rowspan="2" class="estado-header-vacio"></th>
+            <th colspan="9" class="entrada-header">Entrada</th>
+          </tr>
+          <tr>
+            <th>Código ${producto.codigo}</th>
+            ${monedas.map(moneda => `<th>${moneda.texto}</th>`).join("")}
+            <th>Cancelar</th>
+            <th>Recoger</th>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      estados.forEach((estado, index) => {
+        html += `<tr>`;
+        html += `<td class="${index === 0 ? 'estado-inicial-tabla' : ''}">${estadoNombreParaTabla(estado, producto, index === 0)}</td>`;
+
+        const entradas = ["CODIGO", ...monedas, "CANCELAR", "RECOGER"];
+
+        entradas.forEach(entrada => {
+          const clase = claseCelda(estado, entrada, producto);
+          html += `<td class="${clase}">${siguienteTexto(estado, entrada, producto)}</td>`;
+        });
+
+        html += `</tr>`;
+      });
+
+      html += `</tbody>`;
+      tablaEstados.innerHTML = html;
+    }
+
+    function dibujarNodo(x, y, lineas, clase = "node-circle", r = 40) {
+      const arr = Array.isArray(lineas) ? lineas : String(lineas).split("\\n");
+      return `
+        <g>
+          <circle class="${clase}" cx="${x}" cy="${y}" r="${r}"></circle>
+          ${arr.map((linea, index) => {
+            const yy = y + (index - (arr.length - 1) / 2) * 14;
+            return `<text class="${arr.length > 1 ? "node-small" : "node-text"}" x="${x}" y="${yy}">${linea}</text>`;
+          }).join("")}
+        </g>
+      `;
+    }
+
+    function pathEntre(p1, p2, curva = 0, radio = 43) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      const start = { x: p1.x + ux * radio, y: p1.y + uy * radio };
+      const end = { x: p2.x - ux * radio, y: p2.y - uy * radio };
+      const mx = (start.x + end.x) / 2;
+      const my = (start.y + end.y) / 2 - curva;
+
+      return `M ${start.x} ${start.y} Q ${mx} ${my} ${end.x} ${end.y}`;
+    }
+
+    function label(x, y, texto, width = 100, colorClass = "edge-label") {
+      return `
+        <rect x="${x - width / 2}" y="${y - 16}" width="${width}" height="24" class="edge-label-bg"></rect>
+        <text x="${x}" y="${y}" class="${colorClass}">${texto}</text>
+      `;
+    }
+
+    function nodoEstadoLineas(estado, producto) {
+      if (estado === "SIN_PRODUCTO") return ["Sin producto", "seleccionado"];
+      if (estado === "FINAL") return [formato(producto.precio), "o más"];
+      return [formato(estado)];
+    }
+
+    function generarDiagramaEstados(producto) {
+      const viewWidth = 1180;
+      const viewHeight = 650;
+
+      tituloSvg.innerText = `Diagrama de estados: ${producto.codigo} - ${producto.nombre}`;
+
+      svgDiagrama.setAttribute("viewBox", `0 0 ${viewWidth} ${viewHeight}`);
+      svgDiagrama.innerHTML = `
+        <defs>
+          <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+            <path d="M 0 0 L 12 6 L 0 12 z" fill="#0284c7"></path>
+          </marker>
+          <marker id="arrowRed" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+            <path d="M 0 0 L 12 6 L 0 12 z" fill="#ef4444"></path>
+          </marker>
+          <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+            <path d="M 0 0 L 12 6 L 0 12 z" fill="#16a34a"></path>
+          </marker>
+        </defs>
+      `;
+
+      let contenido = "";
+
+      contenido += `
+        <rect x="35" y="28" width="1110" height="575" rx="20" fill="#ffffff" stroke="#38bdf8" stroke-width="3"></rect>
+        <text x="590" y="60" fill="#0369a1" font-size="20" font-weight="bold" text-anchor="middle">
+          Diagrama del siguiente estado
+        </text>
+        <text x="590" y="86" fill="#334155" font-size="14" font-weight="bold" text-anchor="middle">
+          Las flechas usan exactamente las entradas de la tabla: Código ${producto.codigo}, monedas, Cancelar y Recoger.
+        </text>
+      `;
+
+      const sinProducto = { x: 105, y: 300 };
+      const cero = { x: 285, y: 300 };
+      const final = { x: 1070, y: 300 };
+
+      contenido += `<line x1="25" y1="300" x2="58" y2="300" class="edge-selected" marker-end="url(#arrowBlue)"></line>`;
+      contenido += dibujarNodo(sinProducto.x, sinProducto.y, nodoEstadoLineas("SIN_PRODUCTO", producto), "node-circle node-start", 45);
+      contenido += dibujarNodo(cero.x, cero.y, nodoEstadoLineas(0, producto), "node-circle", 44);
+      contenido += dibujarNodo(final.x, final.y, nodoEstadoLineas("FINAL", producto), "node-circle node-final", 46);
+
+      contenido += `
+        <path class="edge-selected" d="${pathEntre(sinProducto, cero, 0, 48)}" marker-end="url(#arrowBlue)"></path>
+        ${label(195, 278, `Código ${producto.codigo}`, 110)}
+      `;
+
+      const grupos = {};
+      monedas.forEach(moneda => {
+        const destino = estadoSiguiente(0, moneda, producto.precio);
+        const clave = destino === "FINAL" ? "FINAL" : String(destino);
+
+        if (!grupos[clave]) grupos[clave] = [];
+        grupos[clave].push(moneda);
+      });
+
+      const claves = Object.keys(grupos)
+        .filter(k => k !== "FINAL")
+        .map(Number)
+        .sort((a, b) => a - b)
+        .map(String);
+
+      if (grupos["FINAL"]) claves.push("FINAL");
+
+      const posiciones = [
+        { x: 470, y: 135 },
+        { x: 650, y: 135 },
+        { x: 830, y: 135 },
+        { x: 470, y: 465 },
+        { x: 650, y: 465 },
+        { x: 830, y: 465 }
+      ];
+
+      claves.forEach((clave, index) => {
+        const destino = clave === "FINAL" ? "FINAL" : Number(clave);
+        const pos = destino === "FINAL" ? final : posiciones[index] || { x: 830, y: 465 };
+        const esFinal = destino === "FINAL";
+
+        if (!esFinal) {
+          contenido += dibujarNodo(pos.x, pos.y, nodoEstadoLineas(destino, producto), "node-circle", 40);
+        }
+
+        const textoEntradas = grupos[clave].map(m => m.texto).join(" / ");
+        const curva = index % 2 === 0 ? 78 : -78;
+        const tipo = esFinal ? "edge-pickup" : "edge-selected";
+        const marker = esFinal ? "arrowGreen" : "arrowBlue";
+
+        const path = pathEntre(cero, pos, curva, 46);
+        const labelX = (cero.x + pos.x) / 2;
+        const labelY = (cero.y + pos.y) / 2 + (index % 2 === 0 ? -82 : 82);
+
+        contenido += `
+          <path class="${tipo}" d="${path}" marker-end="url(#${marker})"></path>
+          ${label(labelX, labelY, textoEntradas, Math.max(100, textoEntradas.length * 7))}
+        `;
+      });
+
+      const penultimo = Math.max(0, producto.precio - 10);
+      const cercaFinal = { x: 875, y: 300 };
+
+      contenido += dibujarNodo(cercaFinal.x, cercaFinal.y, nodoEstadoLineas(penultimo, producto), "node-circle node-wait", 40);
+
+      const entradasSuficientes = monedas
+        .filter(moneda => penultimo + moneda.valor >= producto.precio)
+        .map(moneda => moneda.texto)
+        .join(" / ");
+
+      contenido += `
+        <path class="edge-pickup" d="${pathEntre(cercaFinal, final, -40, 46)}" marker-end="url(#arrowGreen)"></path>
+        ${label(970, 355, entradasSuficientes || "S/0.10", Math.max(110, (entradasSuficientes || "S/0.10").length * 7))}
+      `;
+
+      contenido += `
+        <path class="edge-cancel" d="${pathEntre(cero, sinProducto, -125, 48)}" marker-end="url(#arrowRed)"></path>
+        ${label(195, 455, "Cancelar", 90, "cancel-label")}
+
+        <path class="edge-pickup" d="${pathEntre(final, sinProducto, -245, 50)}" marker-end="url(#arrowGreen)"></path>
+        ${label(590, 585, "Recoger", 90)}
+
+        <text x="590" y="540" fill="#334155" font-size="14" font-weight="bold" text-anchor="middle">
+          El estado inicial, las monedas, Cancelar y Recoger son los mismos que aparecen en la tabla.
+        </text>
+      `;
+
+      svgDiagrama.innerHTML += contenido;
+      actualizarInfoTransicion(producto);
+    }
+
+    function actualizarInfoTransicion(producto) {
+      let html = `
+        <strong>Concordancia del diagrama con la tabla:</strong><br>
+        Producto: <strong>${producto.codigo} - ${producto.nombre}</strong><br>
+        Precio: <strong>${formato(producto.precio)}</strong><br>
+        Estado final: <strong>${finalTexto(producto)}</strong><br><br>
+        <strong>Entradas usadas en ambos:</strong><br>
+        Código ${producto.codigo}<br>
+      `;
+
+      monedas.forEach(moneda => {
+        html += `${moneda.texto}<br>`;
+      });
+
+      html += `
+        Cancelar<br>
+        Recoger<br><br>
+        <strong>Regla:</strong> si el nuevo saldo es menor que el precio, pasa al nuevo estado de saldo.
+        Si el nuevo saldo alcanza o supera el precio, pasa al estado final, entrega el producto y calcula el vuelto.
+      `;
+
+      infoTransicion.innerHTML = html;
+    }
+
+    function generarDiagramaGeneralProductos() {
+      const width = 1180;
+      const height = 620;
+
+      svgProductosGeneral.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+      svgProductosGeneral.innerHTML = `
+        <defs>
+          <marker id="arrowProductsBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+            <path d="M 0 0 L 12 6 L 0 12 z" fill="#0284c7"></path>
+          </marker>
+        </defs>
+      `;
+
+      let contenido = "";
+
+      contenido += `
+        <line x1="35" y1="92" x2="92" y2="92" class="edge-selected" marker-end="url(#arrowProductsBlue)"></line>
+
+        <circle cx="135" cy="92" r="42" class="node-circle node-start"></circle>
+        <text x="135" y="82" class="node-text">Inicio</text>
+        <text x="135" y="102" class="node-small">sin producto</text>
+
+        <path d="M 178 92 L 290 92" class="edge-selected" marker-end="url(#arrowProductsBlue)"></path>
+        <rect x="194" y="60" width="110" height="24" class="edge-label-bg"></rect>
+        <text x="249" y="76" class="edge-label">Código</text>
+
+        <circle cx="335" cy="92" r="42" class="node-circle node-wait"></circle>
+        <text x="335" y="82" class="node-text">Producto</text>
+        <text x="335" y="102" class="node-small">elegido</text>
+
+        <path d="M 378 92 C 480 70, 515 70, 580 102" class="edge-selected" marker-end="url(#arrowProductsBlue)"></path>
+        <rect x="430" y="45" width="175" height="30" class="edge-label-bg"></rect>
+        <text x="518" y="65" class="edge-label">define precio final</text>
+
+        <rect x="720" y="35" width="405" height="118" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"></rect>
+        <text x="922" y="65" fill="#075985" font-size="18" font-weight="bold" text-anchor="middle">
+          Entradas comunes de moneda
+        </text>
+        <text x="922" y="96" fill="#0f172a" font-size="14" font-weight="bold" text-anchor="middle">
+          S/0.10, S/0.20, S/0.50, S/1.00, S/2.00, S/5.00
+        </text>
+        <text x="922" y="123" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">
+          La misma lógica se aplica a cada producto con distinto precio final
+        </text>
+      `;
+
+      const startX = 80;
+      const startY = 210;
+      const gapX = 275;
+      const gapY = 145;
+
+      productos.forEach((producto, index) => {
+        const row = Math.floor(index / 4);
+        const col = index % 4;
+        const x = startX + col * gapX;
+        const y = startY + row * gapY;
+
+        contenido += `
+          <path d="M 378 105 Q ${x + 92} ${y - 70} ${x + 70} ${y}" class="edge-selected" marker-end="url(#arrowProductsBlue)"></path>
+
+          <rect x="${x}" y="${y}" width="205" height="105" rx="18" fill="#ffffff" stroke="#38bdf8" stroke-width="3"></rect>
+          <image href="${producto.imagen}" x="${x + 8}" y="${y + 20}" width="62" height="62"></image>
+          <rect x="${x + 77}" y="${y + 13}" width="58" height="24" rx="10" fill="#020617"></rect>
+          <text x="${x + 106}" y="${y + 30}" fill="#facc15" font-size="13" font-weight="900" text-anchor="middle">${producto.codigo}</text>
+          <text x="${x + 142}" y="${y + 55}" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">${producto.nombre}</text>
+          <text x="${x + 142}" y="${y + 75}" fill="#0369a1" font-size="14" font-weight="bold" text-anchor="middle">${formato(producto.precio)}</text>
+          <text x="${x + 142}" y="${y + 94}" fill="#166534" font-size="12" font-weight="bold" text-anchor="middle">${finalTexto(producto)}</text>
+        `;
+      });
+
+      contenido += `
+        <text x="590" y="575" fill="#334155" font-size="15" font-weight="bold" text-anchor="middle">
+          El código selecciona el producto; las monedas llevan al estado final correspondiente.
+        </text>
+      `;
+
+      svgProductosGeneral.innerHTML += contenido;
+    }
+
+    cargarProductos();
+    crearSelectores();
+    generarDiagramaGeneralProductos();
+    cambiarDiagrama(productoDiagramaActual);
+    actualizarPantalla();
+  </script>
+</body>
+</html>
